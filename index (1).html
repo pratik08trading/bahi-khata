@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4E141B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KiranaKhata">
+<title>KiranaKhata — Udhaar & Daily Sales</title>
+<link id="mani" rel="manifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bahi:#6E1E27; --bahi-deep:#4E141B; --bahi-soft:#8A2A33;
+  --ivory:#F8F3EA; --paper:#FDFBF6; --card:#FFFFFF;
+  --ink:#2A211C; --ink-soft:#6B5F57; --ink-faint:#A1948A;
+  --brass:#C28A2C; --brass-deep:#A06E1C;
+  --jama:#2E7D5B; --jama-soft:#E3F0E8;
+  --udhaar:#B23A3A; --udhaar-soft:#F6E4E0;
+  --line:#EBE2D2; --line-strong:#DDD0BC;
+  --shadow:0 1px 2px rgba(42,33,28,.04), 0 6px 20px rgba(42,33,28,.06);
+  --shadow-lg:0 8px 40px rgba(78,20,27,.16);
+  --r:14px; --r-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Hanken Grotesk',system-ui,sans-serif;
+  background:var(--ivory); color:var(--ink);
+  -webkit-font-smoothing:antialiased; line-height:1.45;
+  overscroll-behavior-y:none;
+}
+.num{font-family:'Spline Sans Mono',ui-monospace,monospace;font-feature-settings:"tnum";letter-spacing:-.01em}
+h1,h2,h3,.disp{font-family:'Familjen Grotesk',sans-serif}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;font-size:16px}
+::selection{background:var(--brass);color:#fff}
+
+/* ---------- Shell ---------- */
+.app{display:flex;min-height:100dvh}
+.side{
+  width:236px;flex-shrink:0;background:var(--bahi-deep);color:#F3E6DC;
+  display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100dvh;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,var(--brass),var(--brass-deep));
+  display:grid;place-items:center;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.brand-mark svg{width:21px;height:21px;color:#3A1014}
+.brand-name{font-family:'Familjen Grotesk';font-weight:700;font-size:18px;color:#fff;line-height:1.05;letter-spacing:-.01em}
+.brand-sub{font-size:11px;color:#C9A89E;letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;
+  color:#D8BFB6;font-weight:500;font-size:15px;transition:background .15s,color .15s;text-align:left;width:100%}
+.nav-item svg{width:19px;height:19px;flex-shrink:0;opacity:.9}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:var(--bahi);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.nav-item.active svg{color:var(--brass);opacity:1}
+.side-foot{margin-top:auto;padding:14px 12px 4px;border-top:1px solid rgba(255,255,255,.08);
+  font-size:12px;color:#B79A90;line-height:1.5}
+.side-foot b{color:#E9D2C8;font-weight:600}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(248,243,234,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:15px 26px;display:flex;align-items:center;gap:16px}
+.topbar h1{font-size:21px;font-weight:700;letter-spacing:-.02em;flex:1;min-width:0}
+.topbar .ttl-sub{display:block;font-family:'Hanken Grotesk';font-weight:500;font-size:12.5px;color:var(--ink-soft);letter-spacing:0;margin-top:1px}
+.view{padding:26px;max-width:1080px;width:100%;margin:0 auto;flex:1}
+.menu-btn{display:none}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:11px;
+  font-weight:600;font-size:14.5px;transition:transform .08s,box-shadow .15s,background .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:17px;height:17px}
+.btn-pri{background:var(--bahi);color:#fff;box-shadow:0 2px 10px rgba(110,30,39,.28)}
+.btn-pri:hover{background:var(--bahi-soft)}
+.btn-brass{background:var(--brass);color:#3A1014;box-shadow:0 2px 10px rgba(194,138,44,.3)}
+.btn-brass:hover{background:#d2982f}
+.btn-ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn-ghost:hover{background:#fff;box-shadow:inset 0 0 0 1px var(--ink-faint)}
+.btn-jama{background:var(--jama);color:#fff;box-shadow:0 2px 10px rgba(46,125,91,.28)}
+.btn-jama:hover{filter:brightness(1.05)}
+.btn-sm{padding:8px 13px;font-size:13px;border-radius:9px}
+.btn-block{width:100%}
+
+/* ---------- Cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-pad{padding:20px 22px}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.muted{color:var(--ink-soft)}
+
+/* ---------- Hero (ledger total) ---------- */
+.hero{position:relative;background:linear-gradient(155deg,var(--bahi) 0%,var(--bahi-deep) 100%);
+  border-radius:18px;padding:30px 30px 26px;color:#fff;overflow:hidden;box-shadow:var(--shadow-lg)}
+.hero::after{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,transparent 0 38px,rgba(255,255,255,.025) 38px 39px);pointer-events:none}
+.hero-label{font-size:13px;font-weight:600;letter-spacing:.04em;color:#E3C3BB;display:flex;align-items:center;gap:8px}
+.hero-amt{font-family:'Spline Sans Mono';font-weight:600;font-size:clamp(38px,7vw,58px);letter-spacing:-.03em;line-height:1;margin:11px 0 4px}
+.hero-rule{height:2px;width:64px;background:var(--brass);border-radius:2px;margin:9px 0 12px}
+.hero-meta{font-size:13.5px;color:#EAD0C8}
+.hero-meta b{color:#fff;font-weight:700}
+.hero-act{position:absolute;right:26px;bottom:24px;display:flex;gap:10px}
+@media(max-width:560px){.hero-act{position:static;margin-top:18px}}
+
+/* ---------- KPI tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 17px;box-shadow:var(--shadow)}
+.tile-top{display:flex;align-items:center;gap:9px;color:var(--ink-soft);font-size:12.5px;font-weight:600}
+.tile-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+.tile-ic svg{width:16px;height:16px}
+.tile-ic.cash{background:#EAF4EE;color:var(--jama)}
+.tile-ic.upi{background:#E8EEF7;color:#3A5FA8}
+.tile-ic.cred{background:var(--udhaar-soft);color:var(--udhaar)}
+.tile-val{font-family:'Spline Sans Mono';font-weight:600;font-size:25px;letter-spacing:-.02em;margin-top:11px}
+.tile-sub{font-size:12px;color:var(--ink-faint);margin-top:1px}
+
+/* ---------- Section ---------- */
+.sec{margin-top:26px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.sec-head h2{font-size:16.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+.sec-head h2 svg{width:17px;height:17px;color:var(--brass-deep);opacity:.9}
+.link-btn{font-size:13px;font-weight:600;color:var(--bahi);display:inline-flex;align-items:center;gap:4px}
+.link-btn svg{width:14px;height:14px}
+
+/* ---------- Ledger list (the signature) ---------- */
+.ledger{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.led-row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line);
+  position:relative;transition:background .12s;text-align:left;width:100%}
+.led-row:last-child{border-bottom:none}
+.led-row.tap{cursor:pointer}
+.led-row.tap:hover{background:#FBF7EF}
+.avatar{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;
+  font-family:'Familjen Grotesk';font-weight:700;font-size:16px;color:#fff;letter-spacing:-.01em}
+.led-main{flex:1;min-width:0}
+.led-name{font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led-meta{font-size:12.5px;color:var(--ink-soft);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led-amt{text-align:right;flex-shrink:0}
+.led-amt .a{font-family:'Spline Sans Mono';font-weight:600;font-size:16px;letter-spacing:-.02em}
+.led-amt .l{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-faint);margin-top:1px}
+.owes .a{color:var(--udhaar)}
+.clear .a{color:var(--jama)}
+.chev{color:var(--ink-faint);flex-shrink:0;margin-left:2px}
+.chev svg{width:18px;height:18px;display:block}
+
+/* ---------- Search / filters ---------- */
+.toolbar{display:flex;gap:11px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:9px;background:var(--card);
+  border:1px solid var(--line-strong);border-radius:11px;padding:10px 14px;box-shadow:var(--shadow)}
+.search svg{width:17px;height:17px;color:var(--ink-faint);flex-shrink:0}
+.search input{border:none;outline:none;background:none;flex:1;color:var(--ink);min-width:0}
+.search input::placeholder{color:var(--ink-faint)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink-soft);
+  background:var(--card);border:1px solid var(--line-strong);transition:.12s}
+.chip:hover{border-color:var(--ink-faint)}
+.chip.on{background:var(--bahi);color:#fff;border-color:var(--bahi)}
+
+/* ---------- Customer detail ---------- */
+.cust-hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow);
+  display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.cust-id{display:flex;align-items:center;gap:16px;flex:1;min-width:220px}
+.cust-id .avatar{width:58px;height:58px;font-size:22px;border-radius:16px}
+.cust-id h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.cust-id .ph{font-size:13.5px;color:var(--ink-soft);margin-top:3px;display:flex;align-items:center;gap:6px}
+.cust-id .ph svg{width:14px;height:14px}
+.baaki-box{text-align:right;padding-left:22px;border-left:1px solid var(--line);min-width:160px}
+.baaki-box .l{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+.baaki-box .v{font-family:'Spline Sans Mono';font-weight:600;font-size:34px;letter-spacing:-.03em;margin-top:4px}
+@media(max-width:560px){.baaki-box{border-left:none;padding-left:0;text-align:left;width:100%}}
+.cust-acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+/* timeline ledger */
+.tl-row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.tl-row:last-child{border-bottom:none}
+.tl-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.tl-ic svg{width:16px;height:16px}
+.tl-ic.up{background:var(--udhaar-soft);color:var(--udhaar)}
+.tl-ic.down{background:var(--jama-soft);color:var(--jama)}
+.tl-main{flex:1;min-width:0}
+.tl-t{font-weight:600;font-size:14px}
+.tl-d{font-size:12px;color:var(--ink-soft);margin-top:1px}
+.tl-amt{font-family:'Spline Sans Mono';font-weight:600;font-size:15px;text-align:right;flex-shrink:0}
+.tl-amt.up{color:var(--udhaar)}
+.tl-amt.down{color:var(--jama)}
+.tl-bal{font-family:'Spline Sans Mono';font-size:11.5px;color:var(--ink-faint);text-align:right;min-width:78px;flex-shrink:0}
+
+/* ---------- Daybook chart ---------- */
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding:6px 2px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(var(--bahi-soft),var(--bahi));transition:height .4s}
+.bar-lab{font-size:11px;color:var(--ink-soft);font-weight:600}
+.bar-val{font-family:'Spline Sans Mono';font-size:10.5px;color:var(--ink-faint)}
+
+/* ---------- Modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(42,20,18,.5);backdrop-filter:blur(3px);z-index:60;
+  display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;padding:0}
+.scrim.show{opacity:1;pointer-events:auto}
+@media(min-width:640px){.scrim{align-items:center;padding:24px}}
+.modal{background:var(--paper);width:100%;max-width:460px;border-radius:22px 22px 0 0;box-shadow:var(--shadow-lg);
+  transform:translateY(30px);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-height:92dvh;overflow-y:auto}
+@media(min-width:640px){.modal{border-radius:22px}}
+.scrim.show .modal{transform:translateY(0)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 6px}
+.modal-head h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.x-btn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--ink-soft);background:var(--ivory)}
+.x-btn:hover{background:var(--line)}
+.x-btn svg{width:18px;height:18px}
+.modal-body{padding:8px 22px 24px}
+.field{margin-top:15px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1px solid var(--line-strong);
+  border-radius:11px;background:#fff;color:var(--ink);outline:none;transition:border .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--bahi);box-shadow:0 0 0 3px rgba(110,30,39,.1)}
+.field .hint{font-size:12px;color:var(--ink-faint);margin-top:6px}
+.amt-input{position:relative}
+.amt-input .ru{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-family:'Spline Sans Mono';
+  font-weight:600;color:var(--ink-faint);font-size:20px;pointer-events:none}
+.amt-input input{padding-left:34px;font-family:'Spline Sans Mono';font-weight:600;font-size:22px}
+
+/* pay method toggle */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:9px}
+.seg-opt{padding:14px 8px;border-radius:12px;border:1.5px solid var(--line-strong);background:#fff;text-align:center;transition:.14s}
+.seg-opt .si{width:24px;height:24px;margin:0 auto 6px;display:grid;place-items:center}
+.seg-opt .si svg{width:22px;height:22px;color:var(--ink-soft)}
+.seg-opt .st{font-weight:700;font-size:14px}
+.seg-opt .ss{font-size:11px;color:var(--ink-faint);margin-top:1px}
+.seg-opt.on{border-color:var(--bahi);background:#fff;box-shadow:0 0 0 3px rgba(110,30,39,.09)}
+.seg-opt.on.cash{border-color:var(--jama);box-shadow:0 0 0 3px rgba(46,125,91,.12)}
+.seg-opt.on.cash .si svg{color:var(--jama)}
+.seg-opt.on.upi{border-color:#3A5FA8;box-shadow:0 0 0 3px rgba(58,95,168,.12)}
+.seg-opt.on.upi .si svg{color:#3A5FA8}
+.seg-opt.on.credit{border-color:var(--udhaar);box-shadow:0 0 0 3px rgba(178,58,58,.12)}
+.seg-opt.on.credit .si svg{color:var(--udhaar)}
+
+/* customer picker list inside modal */
+.pick{margin-top:9px;border:1px solid var(--line-strong);border-radius:12px;max-height:188px;overflow-y:auto;background:#fff}
+.pick-row{display:flex;align-items:center;gap:11px;padding:11px 13px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.pick-row:last-child{border-bottom:none}
+.pick-row:hover{background:var(--ivory)}
+.pick-row.on{background:var(--udhaar-soft)}
+.pick-row .avatar{width:34px;height:34px;font-size:13px;border-radius:9px}
+.pick-row .pn{font-weight:600;font-size:14px;flex:1}
+.pick-row .pb{font-family:'Spline Sans Mono';font-size:12.5px;color:var(--udhaar);font-weight:600}
+
+/* ---------- Empty state ---------- */
+.empty{text-align:center;padding:46px 20px;color:var(--ink-soft)}
+.empty svg{width:42px;height:42px;color:var(--line-strong);margin-bottom:12px}
+.empty h3{font-size:16px;color:var(--ink);font-weight:700;margin-bottom:5px}
+.empty p{font-size:13.5px;max-width:280px;margin:0 auto}
+
+/* ---------- Toast ---------- */
+.toasts{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:9px;width:max-content;max-width:90vw}
+@media(min-width:880px){.toasts{bottom:26px;left:auto;right:26px;transform:none}}
+.toast{display:flex;align-items:center;gap:10px;background:var(--bahi-deep);color:#fff;padding:13px 17px;
+  border-radius:12px;box-shadow:var(--shadow-lg);font-size:14px;font-weight:500;
+  animation:slideup .3s cubic-bezier(.2,.8,.2,1)}
+.toast svg{width:18px;height:18px;color:var(--brass);flex-shrink:0}
+.toast.ok svg{color:#7BD8A8}
+@keyframes slideup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---------- Mobile bottom nav ---------- */
+.botnav{display:none}
+@media(max-width:860px){
+  .side{display:none}
+  .menu-btn{display:none}
+  .view{padding:18px 16px 96px}
+  .topbar{padding:14px 18px}
+  .topbar h1{font-size:18px}
+  .tiles{grid-template-columns:1fr;gap:11px}
+  .botnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--bahi-deep);
+    padding:9px 6px calc(9px + env(safe-area-inset-bottom));justify-content:space-around;
+    box-shadow:0 -4px 20px rgba(42,20,18,.2)}
+  .bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 14px;border-radius:11px;
+    color:#C9A89E;font-size:10.5px;font-weight:600;letter-spacing:.01em;flex:1;max-width:90px}
+  .bn-item svg{width:21px;height:21px}
+  .bn-item.active{color:#fff}
+  .bn-item.active svg{color:var(--brass)}
+  .bn-fab{background:var(--brass);color:#3A1014;border-radius:14px;margin-top:-16px;padding:13px;box-shadow:0 4px 14px rgba(194,138,44,.4)}
+  .bn-fab svg{width:24px;height:24px}
+  .toasts{bottom:96px}
+}
+@media(max-width:380px){.seg{grid-template-columns:1fr;gap:7px}.seg-opt{display:flex;align-items:center;gap:10px;text-align:left}.seg-opt .si{margin:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark" id="logo"></div>
+      <div>
+        <div class="brand-name">KiranaKhata</div>
+        <div class="brand-sub">Bahi · Udhaar · Hisaab</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <b>Demo data loaded</b><br>Sab kuch is device par save hota hai. Stage 2 me cloud sync judega.
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <h1 id="ttl">Hisaab<span class="ttl-sub" id="ttl-sub"></span></h1>
+      <button class="btn btn-pri" id="quickSale"></button>
+    </header>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+<nav class="botnav" id="botnav"></nav>
+<div class="toasts" id="toasts"></div>
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ============================================================
+   KiranaKhata — Stage 1 (single-file PWA, local demo data)
+   Data layer is isolated in STORE so Stage 2 can swap it for Supabase.
+   ============================================================ */
+
+/* ---------- Icons ---------- */
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.2 12 3l9 7.2"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 4.5V20"/><path d="M9 7h7M9 11h7"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6"/><path d="M17.5 14.4A5.5 5.5 0 0 1 20.5 20"/></svg>',
+  cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',
+  upi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="m9 7 3 3-3 3M15 7v6"/></svg>',
+  credit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H20v15.5A2.5 2.5 0 0 1 17.5 22H3z"/><path d="M3 6.5V20"/><path d="M8 10h8M8 14h5"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h3l1.5 4.5L7 9.5a13 13 0 0 0 7.5 7.5l2-2.5L21 16v3a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1 0 12 2m0 1.8a8.2 8.2 0 0 1 7 12.5 8.2 8.2 0 0 1-10.9 2.9l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8m-2.5 3.4c-.2 0-.5 0-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3 2 3.1 4.9 4.3c2.4 1 2.9.8 3.4.8s1.7-.7 1.9-1.4c.2-.6.2-1.2.2-1.3l-.6-.3-1.6-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.4 7.4 0 0 1-1.3-1.7c-.2-.2 0-.4.1-.5l.4-.5.3-.5v-.5l-.8-1.9c-.2-.5-.4-.4-.5-.5z"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14l5-5 5 5"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5 14.6 9l6 .6-4.5 4 1.3 5.9L12 16.6 6.6 19.5 7.9 13.6l-4.5-4 6-.6z"/></svg>',
+  shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 5.2 4.5A1 1 0 0 1 6.2 4h11.6a1 1 0 0 1 1 .5L20 9"/><path d="M4 9v0a2.4 2.4 0 0 0 4 .6 2.4 2.4 0 0 0 4 0 2.4 2.4 0 0 0 4 0 2.4 2.4 0 0 0 4-.6"/><path d="M5 11v9h14v-9"/><path d="M10 20v-5h4v5"/></svg>',
+  rupee:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10M7 8h10M7 4c5 0 7 1.5 7 4s-2 4-7 4l7 8"/></svg>',
+};
+
+/* ---------- Utils ---------- */
+function rngFrom(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;}}
+function inr(n){
+  n=Math.round(n);
+  const neg=n<0; n=Math.abs(n);
+  let s=String(n);
+  if(s.length>3){
+    const last3=s.slice(-3);
+    let rest=s.slice(0,-3);
+    rest=rest.replace(/\B(?=(\d{2})+(?!\d))/g,',');
+    s=rest+','+last3;
+  }
+  return (neg?'-₹':'₹')+s;
+}
+const uid=()=>'x'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const DAY=86400000;
+const NOW=new Date('2026-06-24T11:30:00');
+function dayStart(d){const t=new Date(d);t.setHours(0,0,0,0);return t.getTime();}
+const TODAY0=dayStart(NOW);
+function relDate(ts){
+  const d0=dayStart(ts);const diff=Math.round((TODAY0-d0)/DAY);
+  if(diff===0)return 'Aaj';
+  if(diff===1)return 'Kal';
+  if(diff<7)return diff+' din pehle';
+  const d=new Date(ts);
+  return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+}
+function fullDate(ts){const d=new Date(ts);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear();}
+const AV_COLORS=['#6E1E27','#2E7D5B','#3A5FA8','#A06E1C','#8A2A33','#4A6B8A','#9C5A2B','#5C7A4A','#7A4A6B','#2F6E6E'];
+function avColor(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return AV_COLORS[h%AV_COLORS.length];}
+function initials(name){const p=name.trim().split(/\s+/);return ((p[0]?.[0]||'')+(p[1]?.[0]||'')).toUpperCase();}
+
+/* ---------- STORE (swap this layer for Supabase in Stage 2) ---------- */
+const STORE = {
+  state:{customers:[],txns:[]},
+  load(){
+    try{const raw=localStorage.getItem('kiranakhata.v1');if(raw){this.state=JSON.parse(raw);return true;}}catch(e){}
+    return false;
+  },
+  save(){try{localStorage.setItem('kiranakhata.v1',JSON.stringify(this.state));}catch(e){}},
+  customers(){return this.state.customers;},
+  txns(){return this.state.txns;},
+  customer(id){return this.state.customers.find(c=>c.id===id);},
+  custTxns(id){return this.state.txns.filter(t=>t.customerId===id).sort((a,b)=>a.ts-b.ts);},
+  balance(id){
+    let b=0;
+    for(const t of this.state.txns){if(t.customerId!==id)continue;
+      if(t.kind==='credit')b+=t.amount; else if(t.kind==='payment')b-=t.amount;}
+    return b;
+  },
+  addCustomer(name,phone,address){
+    const c={id:uid(),name:name.trim(),phone:(phone||'').trim(),address:(address||'').trim(),created:NOW.getTime()};
+    this.state.customers.push(c);this.save();return c;
+  },
+  addTxn(t){
+    const tx={id:uid(),ts:NOW.getTime(),...t};
+    this.state.txns.push(tx);this.save();return tx;
+  },
+};
+
+/* ---------- Computed ---------- */
+function totalOutstanding(){return STORE.customers().reduce((s,c)=>s+Math.max(0,STORE.balance(c.id)),0);}
+function debtorCount(){return STORE.customers().filter(c=>STORE.balance(c.id)>0).length;}
+function dayTotals(ts){
+  const d0=dayStart(ts);let cash=0,upi=0,credit=0;
+  for(const t of STORE.txns()){
+    if(dayStart(t.ts)!==d0)continue;
+    if(t.kind==='credit')credit+=t.amount;
+    else if(t.method==='cash')cash+=t.amount;
+    else if(t.method==='upi')upi+=t.amount;
+  }
+  return {cash,upi,credit};
+}
+function last7(){
+  const out=[];
+  for(let i=6;i>=0;i--){
+    const ts=TODAY0-i*DAY;const d=new Date(ts);
+    const t=dayTotals(ts);
+    out.push({ts,label:['Ra','So','Ma','Bu','Gu','Sh','Sha'][d.getDay()]||'',total:t.cash+t.upi+t.credit});
+  }
+  return out;
+}
+
+/* ---------- Seed (deterministic) ---------- */
+function seed(){
+  const r=rngFrom(73510);
+  const names=['Sunita Patil','Ramesh Kulkarni','Imran Shaikh','Anita Deshmukh','Vijay More','Pooja Jadhav','Suresh Yadav','Ganesh Pawar','Farhan Khan','Manisha Gupta','Dattatray Shinde','Rekha Sharma','Nilesh Joshi','Sania Sayyed','Balu Kamble','Asha Bhosale'];
+  const items=['Aata 5kg','Tandul 5kg','Tel 1L','Sakhar 2kg','Chaha patti 250g','Dudh 2L','Dal 1kg','Poha 1kg','Maggi 6pk','Sabun 4pc','Biscuit pkt','Besan 1kg','Mirchi powder','Haldi 200g','Bread + Anda','Masala dabba'];
+  const cust=[];
+  names.forEach((nm,i)=>{
+    const ph='98'+Math.floor(10000000+r()*89999999);
+    const c=STORE.addCustomer(nm,String(ph).slice(0,10),'');
+    cust.push(c);
+  });
+  // build credit + payment history over ~70 days (track running balance so it never goes negative)
+  cust.forEach((c,i)=>{
+    const nEntries=3+Math.floor(r()*7);
+    let lastTs=TODAY0-Math.floor(25+r()*45)*DAY;
+    let bal=0;
+    for(let k=0;k<nEntries;k++){
+      lastTs+=Math.floor(2+r()*11)*DAY;
+      if(lastTs>TODAY0)lastTs=TODAY0-Math.floor(r()*3)*DAY;
+      const ts=lastTs+Math.floor(r()*9)*3600000;
+      if(k>0 && bal>120 && r()<0.38){
+        // partial-to-full payment, capped at current balance
+        const amt=Math.min(bal,Math.round(bal*(0.4+r()*0.6)));
+        STORE.state.txns.push({id:uid(),customerId:c.id,kind:'payment',method:r()<0.55?'cash':'upi',amount:amt,note:'',ts});
+        bal-=amt;
+      }else{
+        const it=items[Math.floor(r()*items.length)];
+        const it2=r()<0.5?', '+items[Math.floor(r()*items.length)]:'';
+        const amt=Math.round((100+r()*700));
+        STORE.state.txns.push({id:uid(),customerId:c.id,kind:'credit',method:null,amount:amt,note:it+it2,ts});
+        bal+=amt;
+      }
+    }
+    // ~3 customers fully cleared
+    if(i%5===4 && bal>0){
+      STORE.state.txns.push({id:uid(),customerId:c.id,kind:'payment',method:'upi',amount:bal,note:'',ts:TODAY0-Math.floor(r()*4)*DAY});
+    }
+  });
+  // walk-in cash/upi sales (no customer) across last 7 days incl today
+  for(let d=6;d>=0;d--){
+    const base=TODAY0-d*DAY;
+    const n=4+Math.floor(r()*7);
+    for(let k=0;k<n;k++){
+      const amt=Math.round((40+r()*460));
+      const method=r()<0.52?'cash':'upi';
+      STORE.state.txns.push({id:uid(),customerId:null,kind:'sale',method,amount:amt,note:'',ts:base+Math.floor(6+r()*12)*3600000});
+    }
+  }
+  // a couple of credit-customer payments today (collections)
+  const owing=cust.filter(c=>STORE.balance(c.id)>200);
+  for(let k=0;k<2 && k<owing.length;k++){
+    const c=owing[k];const part=Math.round(STORE.balance(c.id)*(0.3+r()*0.4));
+    STORE.state.txns.push({id:uid(),customerId:c.id,kind:'payment',method:k===0?'upi':'cash',amount:part,note:'',ts:TODAY0+Math.floor(7+r()*4)*3600000});
+  }
+  STORE.save();
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+let VIEW='home';
+let viewState={custFilter:'all',custSearch:'',detailId:null,dbFilter:'all'};
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+
+const NAVS=[
+  {id:'home',label:'Hisaab',icon:I.home,title:'Hisaab',sub:'Aaj ka pura lekha-jokha'},
+  {id:'customers',label:'Khate',icon:I.users,title:'Customer Khate',sub:'Kaun kitna baaki hai'},
+  {id:'daybook',label:'Bahi',icon:I.book,title:'Bahi-Khata',sub:'Roz ke len-den ka record'},
+];
+
+function renderNav(){
+  $('#nav').innerHTML='';
+  NAVS.forEach(n=>{
+    const b=el('button','nav-item'+(VIEW===n.id?' active':''),n.icon+'<span>'+n.label+'</span>');
+    b.onclick=()=>go(n.id);
+    $('#nav').appendChild(b);
+  });
+  // bottom nav: home, customers, FAB(sale), daybook
+  const bn=$('#botnav');bn.innerHTML='';
+  const order=[NAVS[0],NAVS[1],{fab:true},NAVS[2]];
+  order.forEach(n=>{
+    if(n.fab){
+      const f=el('button','bn-fab',I.plus);f.onclick=()=>openSale();bn.appendChild(f);return;
+    }
+    const b=el('button','bn-item'+(VIEW===n.id?' active':''),n.icon+'<span>'+n.label+'</span>');
+    b.onclick=()=>go(n.id);bn.appendChild(b);
+  });
+}
+
+function go(v,opts={}){
+  VIEW=v;Object.assign(viewState,opts);
+  const meta=NAVS.find(n=>n.id===v)||{title:'',sub:''};
+  if(v==='detail'){
+    const c=STORE.customer(viewState.detailId);
+    $('#ttl').firstChild.textContent=c?c.name:'Khata';
+    $('#ttl-sub').textContent='Customer khata';
+  }else{
+    $('#ttl').firstChild.textContent=meta.title;
+    $('#ttl-sub').textContent=meta.sub;
+  }
+  renderNav();render();
+  document.querySelector('.main').scrollTop=0;window.scrollTo(0,0);
+}
+
+function render(){
+  const v=$('#view');v.innerHTML='';
+  if(VIEW==='home')v.appendChild(viewHome());
+  else if(VIEW==='customers')v.appendChild(viewCustomers());
+  else if(VIEW==='detail')v.appendChild(viewDetail());
+  else if(VIEW==='daybook')v.appendChild(viewDaybook());
+}
+
+/* ---------- Home ---------- */
+function viewHome(){
+  const wrap=el('div');
+  const out=totalOutstanding();
+  const dt=dayTotals(NOW.getTime());
+  const nDebt=debtorCount();
+  // hero
+  const hero=el('div','hero');
+  hero.innerHTML=`
+    <div class="hero-label">${I.rupee} Aaj tak ki kul baaki</div>
+    <div class="hero-amt num">${inr(out)}</div>
+    <div class="hero-rule"></div>
+    <div class="hero-meta"><b>${nDebt}</b> customer se vasooli baaki · aaj <b>${inr(dt.cash+dt.upi)}</b> jama hua</div>`;
+  const ha=el('div','hero-act');
+  const b1=el('button','btn btn-brass',I.plus+'Nayi bikri');b1.onclick=()=>openSale();
+  ha.appendChild(b1);hero.appendChild(ha);
+  wrap.appendChild(hero);
+
+  // tiles
+  const tiles=el('div','tiles');
+  tiles.appendChild(tile('cash',I.cash,'Cash aaj',inr(dt.cash),'Counter par mila'));
+  tiles.appendChild(tile('upi',I.upi,'UPI / Online aaj',inr(dt.upi),'Phone par mila'));
+  tiles.appendChild(tile('cred',I.credit,'Udhaar aaj',inr(dt.credit),'Khate me chadha'));
+  wrap.appendChild(tiles);
+
+  // top debtors
+  const debtors=STORE.customers().map(c=>({c,bal:STORE.balance(c.id)})).filter(x=>x.bal>0).sort((a,b)=>b.bal-a.bal).slice(0,5);
+  const sec=el('div','sec');
+  sec.appendChild(secHead(I.bell,'Sabse zyada baaki',()=>go('customers'),'Sab khate'));
+  const led=el('div','ledger');
+  if(debtors.length===0){led.appendChild(emptyRow('Koi udhaar baaki nahi','Sab khate clear hain.'));}
+  debtors.forEach(({c,bal})=>led.appendChild(custRow(c,bal)));
+  sec.appendChild(led);wrap.appendChild(sec);
+
+  // recent activity
+  const recent=[...STORE.txns()].sort((a,b)=>b.ts-a.ts).slice(0,6);
+  const sec2=el('div','sec');
+  sec2.appendChild(secHead(I.book,'Pichhle len-den',()=>go('daybook'),'Puri bahi'));
+  const led2=el('div','ledger');
+  recent.forEach(t=>led2.appendChild(txnRow(t)));
+  sec2.appendChild(led2);wrap.appendChild(sec2);
+  return wrap;
+}
+function tile(cls,ic,label,val,sub){
+  const t=el('div','tile');
+  t.innerHTML=`<div><div class="tile-top"><span class="tile-ic ${cls}">${ic}</span>${label}</div>
+    <div class="tile-val num">${val}</div><div class="tile-sub">${sub}</div></div>`;
+  // for mobile flex layout, value already inside
+  return t;
+}
+function secHead(ic,title,onClick,linkLabel){
+  const h=el('div','sec-head');
+  h.innerHTML=`<h2>${ic}${title}</h2>`;
+  if(onClick){const a=el('button','link-btn',(linkLabel||'Sab')+I.chev);a.onclick=onClick;h.appendChild(a);}
+  return h;
+}
+function custRow(c,bal){
+  const owes=bal>0.5;
+  const row=el('button','led-row tap '+(owes?'owes':'clear'));
+  row.innerHTML=`
+    <div class="avatar" style="background:${avColor(c.id)}">${initials(c.name)}</div>
+    <div class="led-main"><div class="led-name">${c.name}</div>
+      <div class="led-meta">${c.phone?('📞 '+c.phone):'Phone nahi'}</div></div>
+    <div class="led-amt"><div class="a num">${owes?inr(bal):'Clear'}</div>
+      <div class="l">${owes?'Baaki':'Khata clear'}</div></div>
+    <span class="chev">${I.chev}</span>`;
+  row.onclick=()=>go('detail',{detailId:c.id});
+  return row;
+}
+function txnRow(t){
+  const c=t.customerId?STORE.customer(t.customerId):null;
+  let title,meta,amtCls,amtTxt;
+  if(t.kind==='credit'){title=(c?c.name:'Customer')+' — udhaar';meta=t.note||'Khate me chadha';amtCls='owes';amtTxt='+'+inr(t.amount);}
+  else if(t.kind==='payment'){title=(c?c.name:'Customer')+' — jama';meta=(t.method==='upi'?'UPI':'Cash')+' me vasooli';amtCls='clear';amtTxt='−'+inr(t.amount);}
+  else {title=(t.method==='upi'?'UPI bikri':'Cash bikri');meta='Walk-in customer';amtCls='clear';amtTxt=inr(t.amount);}
+  const row=el('div','led-row '+amtCls);
+  const icBg=t.kind==='credit'?'var(--udhaar-soft)':(t.method==='upi'?'#E8EEF7':'#EAF4EE');
+  const icCol=t.kind==='credit'?'var(--udhaar)':(t.method==='upi'?'#3A5FA8':'var(--jama)');
+  const ic=t.kind==='credit'?I.credit:(t.method==='upi'?I.upi:I.cash);
+  row.innerHTML=`
+    <div class="avatar" style="background:${icBg};color:${icCol};font-size:0">${ic}</div>
+    <div class="led-main"><div class="led-name">${title}</div><div class="led-meta">${meta} · ${relDate(t.ts)}</div></div>
+    <div class="led-amt"><div class="a num">${amtTxt}</div></div>`;
+  // fix avatar icon sizing
+  const av=row.querySelector('.avatar svg');if(av){av.style.width='19px';av.style.height='19px';}
+  return row;
+}
+function emptyRow(t,p){const e=el('div','empty',`${I.check}<h3>${t}</h3><p>${p}</p>`);return e;}
+
+/* ---------- Customers ---------- */
+function viewCustomers(){
+  const wrap=el('div');
+  // toolbar
+  const tb=el('div','toolbar');
+  const search=el('div','search',I.search+'<input id="custSearch" placeholder="Naam ya number se dhoondein..." value="'+viewState.custSearch.replace(/"/g,'&quot;')+'">');
+  tb.appendChild(search);
+  const addBtn=el('button','btn btn-pri',I.plus+'Naya khata');addBtn.onclick=()=>openAddCustomer();
+  tb.appendChild(addBtn);
+  wrap.appendChild(tb);
+  // chips
+  const chips=el('div','chips');chips.style.marginBottom='16px';
+  [['all','Sab'],['owes','Baaki wale'],['clear','Clear']].forEach(([k,l])=>{
+    const ch=el('button','chip'+(viewState.custFilter===k?' on':''),l);
+    ch.onclick=()=>{viewState.custFilter=k;render();};chips.appendChild(ch);
+  });
+  wrap.appendChild(chips);
+
+  // list
+  let list=STORE.customers().map(c=>({c,bal:STORE.balance(c.id)}));
+  const q=viewState.custSearch.trim().toLowerCase();
+  if(q)list=list.filter(x=>x.c.name.toLowerCase().includes(q)||x.c.phone.includes(q));
+  if(viewState.custFilter==='owes')list=list.filter(x=>x.bal>0.5);
+  if(viewState.custFilter==='clear')list=list.filter(x=>x.bal<=0.5);
+  list.sort((a,b)=>b.bal-a.bal);
+
+  const led=el('div','ledger');
+  if(list.length===0){led.appendChild(emptyState(I.users,'Koi khata nahi mila','Search badlein ya naya khata jodein.'));}
+  list.forEach(({c,bal})=>led.appendChild(custRow(c,bal)));
+  wrap.appendChild(led);
+
+  // wire search after attach
+  setTimeout(()=>{const inp=$('#custSearch');if(inp){inp.oninput=e=>{viewState.custSearch=e.target.value;
+    const cur=inp.selectionStart;render();const ni=$('#custSearch');if(ni){ni.focus();ni.setSelectionRange(cur,cur);}};}},0);
+  return wrap;
+}
+function emptyState(ic,t,p){return el('div','empty',`${ic}<h3>${t}</h3><p>${p}</p>`);}
+
+/* ---------- Customer detail ---------- */
+function viewDetail(){
+  const c=STORE.customer(viewState.detailId);
+  const wrap=el('div');
+  if(!c){wrap.appendChild(emptyState(I.users,'Khata nahi mila',''));return wrap;}
+  const bal=STORE.balance(c.id);
+  const owes=bal>0.5;
+  // back
+  const back=el('button','link-btn','<span style="display:inline-flex;transform:rotate(180deg)">'+I.chev+'</span> Sab khate');
+  back.style.marginBottom='14px';back.onclick=()=>go('customers');wrap.appendChild(back);
+
+  const hero=el('div','cust-hero');
+  hero.innerHTML=`
+    <div class="cust-id">
+      <div class="avatar" style="background:${avColor(c.id)}">${initials(c.name)}</div>
+      <div><h2>${c.name}</h2>
+        <div class="ph">${c.phone?(I.phone+c.phone):'Phone number nahi'}</div></div>
+    </div>
+    <div class="baaki-box"><div class="l">Baaki</div>
+      <div class="v num" style="color:${owes?'var(--udhaar)':'var(--jama)'}">${owes?inr(bal):'₹0'}</div>
+      <div class="tile-sub">${owes?'Vasooli karni hai':'Khata clear hai'}</div></div>`;
+  wrap.appendChild(hero);
+
+  const acts=el('div','cust-acts');
+  const bCredit=el('button','btn btn-ghost',I.credit+'Udhaar jodein');bCredit.onclick=()=>openCredit(c.id);
+  const bPay=el('button','btn btn-jama',I.check+'Paisa jama');bPay.onclick=()=>openPayment(c.id);
+  acts.appendChild(bPay);acts.appendChild(bCredit);
+  if(owes && c.phone){
+    const bWa=el('button','btn btn-brass',I.wa+'Yaad dilayein');bWa.onclick=()=>sendReminder(c,bal);
+    acts.appendChild(bWa);
+  }
+  wrap.appendChild(acts);
+
+  // ledger history with running balance
+  const sec=el('div','sec');
+  sec.appendChild(secHead(I.book,'Khata-bahi',null));
+  const led=el('div','ledger');
+  const txns=STORE.custTxns(c.id);
+  if(txns.length===0)led.appendChild(emptyState(I.book,'Abhi koi entry nahi',''));
+  let run=0;
+  const rows=[];
+  txns.forEach(t=>{
+    if(t.kind==='credit')run+=t.amount;else if(t.kind==='payment')run-=t.amount;
+    rows.push({t,run});
+  });
+  rows.reverse().forEach(({t,run})=>{
+    const up=t.kind==='credit';
+    const r=el('div','tl-row');
+    r.innerHTML=`
+      <div class="tl-ic ${up?'up':'down'}">${up?I.up:I.down}</div>
+      <div class="tl-main"><div class="tl-t">${up?'Udhaar liya':((t.method==='upi'?'UPI':'Cash')+' me jama')}</div>
+        <div class="tl-d">${t.note||(up?'Saman':'Payment')} · ${fullDate(t.ts)}</div></div>
+      <div class="tl-amt ${up?'up':'down'}">${up?'+':'−'}${inr(t.amount)}</div>
+      <div class="tl-bal">baaki ${inr(run)}</div>`;
+    led.appendChild(r);
+  });
+  sec.appendChild(led);wrap.appendChild(sec);
+  return wrap;
+}
+
+/* ---------- Daybook ---------- */
+function viewDaybook(){
+  const wrap=el('div');
+  const dt=dayTotals(NOW.getTime());
+  // tiles for today
+  const tiles=el('div','tiles');
+  tiles.appendChild(tile('cash',I.cash,'Cash aaj',inr(dt.cash),''));
+  tiles.appendChild(tile('upi',I.upi,'UPI aaj',inr(dt.upi),''));
+  tiles.appendChild(tile('cred',I.credit,'Udhaar aaj',inr(dt.credit),''));
+  wrap.appendChild(tiles);
+
+  // 7 day chart
+  const sec=el('div','sec');
+  sec.appendChild(secHead(I.star,'Pichhle 7 din ki bikri',null));
+  const card=el('div','card card-pad');
+  const data=last7();const max=Math.max(...data.map(d=>d.total),1);
+  const bars=el('div','bars');
+  data.forEach(d=>{
+    const col=el('div','bar-col');
+    const h=Math.max(6,Math.round(d.total/max*108));
+    col.innerHTML=`<div class="bar-val num">${d.total>=1000?(d.total/1000).toFixed(1)+'k':d.total}</div>
+      <div class="bar" style="height:${h}px"></div><div class="bar-lab">${d.label}</div>`;
+    bars.appendChild(col);
+  });
+  card.appendChild(bars);sec.appendChild(card);wrap.appendChild(sec);
+
+  // today's transactions
+  const sec2=el('div','sec');
+  const sh=el('div','sec-head');sh.innerHTML='<h2>'+I.book+'Aaj ke len-den</h2>';
+  const chips=el('div','chips');
+  [['all','Sab'],['cash','Cash'],['upi','UPI'],['credit','Udhaar']].forEach(([k,l])=>{
+    const ch=el('button','chip'+(viewState.dbFilter===k?' on':''),l);ch.onclick=()=>{viewState.dbFilter=k;render();};chips.appendChild(ch);
+  });
+  sh.appendChild(chips);sec2.appendChild(sh);
+
+  let today=STORE.txns().filter(t=>dayStart(t.ts)===TODAY0).sort((a,b)=>b.ts-a.ts);
+  const f=viewState.dbFilter;
+  if(f==='cash')today=today.filter(t=>t.method==='cash');
+  else if(f==='upi')today=today.filter(t=>t.method==='upi');
+  else if(f==='credit')today=today.filter(t=>t.kind==='credit');
+  const led=el('div','ledger');
+  if(today.length===0)led.appendChild(emptyState(I.book,'Is filter me kuch nahi','Doosra filter chunein.'));
+  today.forEach(t=>led.appendChild(txnRow(t)));
+  sec2.appendChild(led);wrap.appendChild(sec2);
+  return wrap;
+}
+
+/* ============================================================
+   Modals & actions
+   ============================================================ */
+function openModal(html){
+  $('#modal').innerHTML=html;
+  $('#scrim').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){$('#scrim').classList.remove('show');document.body.style.overflow='';}
+$('#scrim').addEventListener('click',e=>{if(e.target===$('#scrim'))closeModal();});
+
+/* --- New sale --- */
+let saleMethod='cash',saleCust=null;
+function openSale(){
+  saleMethod='cash';saleCust=null;
+  openModal(`
+    <div class="modal-head"><h3>Nayi bikri</h3><button class="x-btn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="field amt-input"><label>Kitne ka saman?</label>
+        <span class="ru">₹</span><input id="saleAmt" type="number" inputmode="numeric" placeholder="0" autofocus></div>
+      <div class="field"><label>Payment kaise?</label>
+        <div class="seg" id="saleSeg">
+          ${segOpt('cash',I.cash,'Cash','Counter par',true)}
+          ${segOpt('upi',I.upi,'UPI','Online',false)}
+          ${segOpt('credit',I.credit,'Udhaar','Khate me',false)}
+        </div></div>
+      <div class="field" id="saleNoteField"><label>Saman / note (optional)</label>
+        <input id="saleNote" placeholder="jaise: Aata, Tel, Sakhar"></div>
+      <div id="saleCustWrap"></div>
+      <button class="btn btn-pri btn-block" style="margin-top:20px" onclick="commitSale()">Bikri save karein</button>
+    </div>`);
+  wireSeg('saleSeg',m=>{saleMethod=m;refreshSaleCust();});
+  refreshSaleCust();
+}
+function segOpt(v,ic,t,s,on){return `<button class="seg-opt ${v}${on?' on':''}" data-v="${v}"><div class="si">${ic}</div><div class="st">${t}</div><div class="ss">${s}</div></button>`;}
+function wireSeg(id,cb){
+  const seg=document.getElementById(id);
+  seg.querySelectorAll('.seg-opt').forEach(o=>o.onclick=()=>{
+    seg.querySelectorAll('.seg-opt').forEach(x=>x.classList.remove('on'));
+    o.classList.add('on');cb(o.dataset.v);
+  });
+}
+function refreshSaleCust(){
+  const wrap=document.getElementById('saleCustWrap');if(!wrap)return;
+  if(saleMethod!=='credit'){wrap.innerHTML='';saleCust=null;return;}
+  const owing=STORE.customers().map(c=>({c,bal:STORE.balance(c.id)})).sort((a,b)=>b.bal-a.bal);
+  wrap.innerHTML=`<div class="field"><label>Kiske khate me? <span class="hint" style="display:inline">(udhaar ke liye zaroori)</span></label>
+    <div class="pick" id="salePick">${owing.map(({c,bal})=>
+      `<button class="pick-row" data-id="${c.id}"><div class="avatar" style="background:${avColor(c.id)}">${initials(c.name)}</div>
+       <span class="pn">${c.name}</span>${bal>0?`<span class="pb">${inr(bal)}</span>`:''}</button>`).join('')}
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:9px" onclick="openAddCustomer(true)">${I.plus}Naya customer jodein</button></div>`;
+  document.getElementById('salePick').querySelectorAll('.pick-row').forEach(r=>r.onclick=()=>{
+    document.querySelectorAll('#salePick .pick-row').forEach(x=>x.classList.remove('on'));
+    r.classList.add('on');saleCust=r.dataset.id;
+  });
+}
+function commitSale(){
+  const amt=Math.round(parseFloat(document.getElementById('saleAmt').value||'0'));
+  const note=(document.getElementById('saleNote')?.value||'').trim();
+  if(!amt||amt<=0){toast('Pehle amount daalein',false);return;}
+  if(saleMethod==='credit'){
+    if(!saleCust){toast('Customer chunein jiske khate me jaana hai',false);return;}
+    STORE.addTxn({customerId:saleCust,kind:'credit',method:null,amount:amt,note});
+    const c=STORE.customer(saleCust);
+    toast(`${inr(amt)} ${c.name} ke khate me chadha`,true);
+  }else{
+    STORE.addTxn({customerId:null,kind:'sale',method:saleMethod,amount:amt,note});
+    toast(`${inr(amt)} ${saleMethod==='upi'?'UPI':'Cash'} bikri save hui`,true);
+  }
+  closeModal();go(VIEW==='detail'?'detail':VIEW);
+}
+
+/* --- Add customer --- */
+function openAddCustomer(fromSale){
+  openModal(`
+    <div class="modal-head"><h3>Naya khata kholein</h3><button class="x-btn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Naam *</label><input id="ncName" placeholder="Customer ka naam" autofocus></div>
+      <div class="field"><label>Mobile number</label><input id="ncPhone" type="tel" inputmode="numeric" placeholder="10 digit number">
+        <div class="hint">WhatsApp reminder ke liye zaroori</div></div>
+      <div class="field"><label>Pata (optional)</label><input id="ncAddr" placeholder="Gali / area"></div>
+      <button class="btn btn-pri btn-block" style="margin-top:20px" onclick="commitCustomer(${fromSale?'true':'false'})">Khata save karein</button>
+    </div>`);
+}
+function commitCustomer(fromSale){
+  const name=(document.getElementById('ncName').value||'').trim();
+  const phone=(document.getElementById('ncPhone').value||'').trim();
+  if(!name){toast('Naam daalein',false);return;}
+  if(phone && !/^\d{10}$/.test(phone)){toast('10 digit ka sahi number daalein',false);return;}
+  const c=STORE.addCustomer(name,phone,(document.getElementById('ncAddr').value||''));
+  toast(`${name} ka khata khul gaya`,true);
+  if(fromSale){saleMethod='credit';openSale();
+    setTimeout(()=>{const r=document.querySelector(`#salePick .pick-row[data-id="${c.id}"]`);if(r)r.click();},30);
+  }else{closeModal();go('customers');}
+}
+
+/* --- Record payment --- */
+let payMethod='cash';
+function openPayment(custId){
+  const c=STORE.customer(custId);const bal=STORE.balance(custId);payMethod='cash';
+  openModal(`
+    <div class="modal-head"><h3>Paisa jama — ${c.name}</h3><button class="x-btn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="card card-pad" style="background:var(--udhaar-soft);border-color:transparent;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:600;color:var(--ink-soft)">Abhi baaki</span>
+        <span class="num" style="font-weight:600;font-size:20px;color:var(--udhaar)">${inr(bal)}</span></div>
+      <div class="field amt-input"><label>Kitna jama kar rahe hain?</label>
+        <span class="ru">₹</span><input id="payAmt" type="number" inputmode="numeric" placeholder="0" value="${bal>0?bal:''}" autofocus></div>
+      <div class="field"><label>Kaise mila?</label>
+        <div class="seg" id="paySeg" style="grid-template-columns:1fr 1fr">
+          ${segOpt('cash',I.cash,'Cash','',true)}${segOpt('upi',I.upi,'UPI','',false)}
+        </div></div>
+      <button class="btn btn-jama btn-block" style="margin-top:20px" onclick="commitPayment('${custId}')">Jama save karein</button>
+    </div>`);
+  wireSeg('paySeg',m=>payMethod=m);
+}
+function commitPayment(custId){
+  const amt=Math.round(parseFloat(document.getElementById('payAmt').value||'0'));
+  if(!amt||amt<=0){toast('Amount daalein',false);return;}
+  STORE.addTxn({customerId:custId,kind:'payment',method:payMethod,amount:amt,note:''});
+  const c=STORE.customer(custId);
+  toast(`${inr(amt)} jama hua — ${c.name}`,true);
+  closeModal();go('detail',{detailId:custId});
+}
+
+/* --- Add credit (from detail) --- */
+function openCredit(custId){
+  const c=STORE.customer(custId);
+  openModal(`
+    <div class="modal-head"><h3>Udhaar jodein — ${c.name}</h3><button class="x-btn" onclick="closeModal()">${I.x}</button></div>
+    <div class="modal-body">
+      <div class="field amt-input"><label>Kitne ka saman?</label>
+        <span class="ru">₹</span><input id="crAmt" type="number" inputmode="numeric" placeholder="0" autofocus></div>
+      <div class="field"><label>Saman / note (optional)</label><input id="crNote" placeholder="jaise: Aata, Tel, Dudh"></div>
+      <button class="btn btn-pri btn-block" style="margin-top:20px" onclick="commitCredit('${custId}')">Khate me chadhayein</button>
+    </div>`);
+}
+function commitCredit(custId){
+  const amt=Math.round(parseFloat(document.getElementById('crAmt').value||'0'));
+  const note=(document.getElementById('crNote').value||'').trim();
+  if(!amt||amt<=0){toast('Amount daalein',false);return;}
+  STORE.addTxn({customerId:custId,kind:'credit',method:null,amount:amt,note});
+  toast(`${inr(amt)} udhaar chadha`,true);
+  closeModal();go('detail',{detailId:custId});
+}
+
+/* --- WhatsApp reminder --- */
+function sendReminder(c,bal){
+  const shop='Jai Bhavani Kirana Stores';
+  const msg=`Namaste ${c.name} ji 🙏\n\n${shop} me aapka udhaar baaki hai: ${inr(bal)}\n\nSamay milne par jama kar dijiyega. Dhanyavaad!`;
+  const ph=c.phone?('91'+c.phone):'';
+  const url='https://wa.me/'+ph+'?text='+encodeURIComponent(msg);
+  window.open(url,'_blank');
+  toast('WhatsApp khul raha hai...',true);
+}
+
+/* --- Toast --- */
+function toast(msg,ok){
+  const t=el('div','toast'+(ok?' ok':''),(ok?I.check:I.bell)+'<span>'+msg+'</span>');
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .3s,transform .3s';t.style.opacity='0';t.style.transform='translateY(8px)';
+    setTimeout(()=>t.remove(),320);},2600);
+}
+
+/* ---------- PWA manifest (installable) ---------- */
+function setupPWA(){
+  const icon='data:image/svg+xml,'+encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#4E141B"/><rect x="40" y="40" width="112" height="112" rx="18" fill="none" stroke="#C28A2C" stroke-width="9"/><path d="M70 74h52M70 96h52M70 118h34" stroke="#F8F3EA" stroke-width="9" stroke-linecap="round"/></svg>`);
+  const manifest={name:'KiranaKhata',short_name:'KiranaKhata',description:'Udhaar aur roz ki bikri ka hisaab',
+    start_url:'.',display:'standalone',background_color:'#F8F3EA',theme_color:'#4E141B',orientation:'portrait',
+    icons:[{src:icon,sizes:'192x192',type:'image/svg+xml',purpose:'any'},{src:icon,sizes:'512x512',type:'image/svg+xml',purpose:'maskable'}]};
+  try{const b=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+    $('#mani').href=URL.createObjectURL(b);}catch(e){}
+  // logo + favicon
+  $('#logo').innerHTML=I.book;
+  const fav=el('link');fav.rel='icon';fav.href=icon;document.head.appendChild(fav);
+  // quick sale button label
+  $('#quickSale').innerHTML=I.plus+'Nayi bikri';$('#quickSale').onclick=()=>openSale();
+}
+
+/* ---------- Init ---------- */
+function init(){
+  if(!STORE.load()){seed();}
+  setupPWA();
+  go('home');
+}
+init();
+</script>
+</body>
+</html>
